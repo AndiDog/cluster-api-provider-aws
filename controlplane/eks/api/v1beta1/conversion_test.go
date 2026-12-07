@@ -78,6 +78,14 @@ func TestAWSManagedControlPlaneOIDCIdentityProviderConfigsRoundTrip(t *testing.T
 	g.Expect(spoke.ConvertTo(restored)).To(Succeed())
 	g.Expect(restored.Spec.OIDCIdentityProviderConfigs).To(Equal(hub.Spec.OIDCIdentityProviderConfigs))
 	g.Expect(restored.Status.IdentityProviderStatuses).To(Equal(hub.Status.IdentityProviderStatuses))
+
+	spoke = &AWSManagedControlPlane{}
+	g.Expect(spoke.ConvertFrom(hub)).To(Succeed())
+	spoke.Spec.OIDCIdentityProviderConfig = &OIDCIdentityProviderConfig{IdentityProviderConfigName: "c", ClientID: "client-c", IssuerURL: "https://c.example"}
+	restored = &v1beta2.AWSManagedControlPlane{}
+	g.Expect(spoke.ConvertTo(restored)).To(Succeed())
+	g.Expect(restored.Spec.OIDCIdentityProviderConfigs).To(BeEmpty())
+	g.Expect(restored.Spec.SingularOIDCIdentityProviderConfig().IdentityProviderConfigName).To(Equal("c"))
 }
 
 func TestAWSManagedControlPlaneV1Beta2ConditionsRoundTrip(t *testing.T) {
